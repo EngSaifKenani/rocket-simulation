@@ -1,0 +1,719 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <title>Rocket Simulation</title>-->
+<!--    <link rel="preconnect" href="https://fonts.googleapis.com">-->
+<!--    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>-->
+<!--    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">-->
+<!--    <style>-->
+<!--        :root {-->
+<!--            &#45;&#45;bg-dark: #050510;-->
+<!--            &#45;&#45;panel-bg: rgba(10, 15, 25, 0.9);-->
+<!--            &#45;&#45;accent-fire: #FF4500;-->
+<!--            &#45;&#45;accent-glow: rgba(255, 69, 0, 0.4);-->
+<!--            &#45;&#45;accent-blue: #00BCD4;-->
+<!--            &#45;&#45;text-light: #E0E0E0;-->
+<!--            &#45;&#45;text-highlight: #FFFFFF;-->
+<!--            &#45;&#45;box-shadow-color: rgba(0, 0, 0, 0.8);-->
+<!--            &#45;&#45;panel-blur: 15px;-->
+<!--            &#45;&#45;transition-speed: 0.4s ease-in-out;-->
+<!--        }-->
+
+<!--        body {-->
+<!--            margin: 0;-->
+<!--            overflow: hidden;-->
+<!--            background-color: var(&#45;&#45;bg-dark);-->
+<!--            font-family: 'Inter', sans-serif;-->
+<!--            color: var(&#45;&#45;text-light);-->
+<!--            background-image: radial-gradient(circle at top left, #1a1a3a, var(&#45;&#45;bg-dark) 80%);-->
+<!--        }-->
+<!--        canvas {-->
+<!--            display: block;-->
+<!--        }-->
+
+<!--        .panel {-->
+<!--            position: fixed;-->
+<!--            width: 250px;-->
+<!--            max-height: 95vh;-->
+<!--            overflow-y: auto;-->
+<!--            background: var(&#45;&#45;panel-bg);-->
+<!--            backdrop-filter: blur(var(&#45;&#45;panel-blur));-->
+<!--            -webkit-backdrop-filter: blur(var(&#45;&#45;panel-blur));-->
+<!--            border: 1px solid rgba(255, 255, 255, 0.05);-->
+<!--            border-radius: 18px;-->
+<!--            box-shadow: 0 8px 30px var(&#45;&#45;box-shadow-color),-->
+<!--            0 0 15px var(&#45;&#45;accent-glow);-->
+<!--            padding: 20px;-->
+<!--            z-index: 100;-->
+<!--            transition: transform var(&#45;&#45;transition-speed), opacity var(&#45;&#45;transition-speed);-->
+<!--            -ms-overflow-style: none;-->
+<!--            scrollbar-width: none;-->
+<!--        }-->
+<!--        .panel::-webkit-scrollbar {-->
+<!--            display: none;-->
+<!--        }-->
+
+<!--        .panel.hidden {-->
+<!--            transform: translateX(120%);-->
+<!--            opacity: 0;-->
+<!--            pointer-events: none;-->
+<!--        }-->
+
+<!--        #ui-panel {-->
+<!--            top: 20px;-->
+<!--            right: 20px;-->
+<!--        }-->
+<!--        #physics-stats {-->
+<!--            top: 20px;-->
+<!--            left: 20px;-->
+<!--            transform: translateX(-120%);-->
+<!--            opacity: 0;-->
+<!--        }-->
+<!--        #physics-stats.visible {-->
+<!--            transform: translateX(0);-->
+<!--            opacity: 1;-->
+<!--        }-->
+
+<!--        .panel h2, .panel h3 {-->
+<!--            font-family: 'Orbitron', sans-serif;-->
+<!--            font-weight: 700;-->
+<!--            margin-top: 0;-->
+<!--            margin-bottom: 15px;-->
+<!--            letter-spacing: 1.2px;-->
+<!--            display: flex;-->
+<!--            align-items: center;-->
+<!--            justify-content: flex-start;-->
+<!--            gap: 8px;-->
+<!--        }-->
+<!--        .panel h2 {-->
+<!--            color: var(&#45;&#45;accent-fire);-->
+<!--            text-shadow: 0 0 5px var(&#45;&#45;accent-fire);-->
+<!--            font-size: 1.2em;-->
+<!--        }-->
+<!--        .panel h3 {-->
+<!--            color: var(&#45;&#45;accent-blue);-->
+<!--            text-shadow: 0 0 5px rgba(0, 188, 212, 0.5);-->
+<!--            font-size: 1.2em;-->
+<!--            cursor: pointer;-->
+<!--        }-->
+<!--        .panel h3::after {-->
+<!--            content: '+';-->
+<!--            font-size: 1.5em;-->
+<!--            margin-left: auto;-->
+<!--            transition: transform 0.2s ease-in-out;-->
+<!--        }-->
+<!--        .panel h3.active::after {-->
+<!--            content: '-';-->
+<!--            transform: rotate(180deg);-->
+<!--        }-->
+
+<!--        .panel-group {-->
+<!--            margin-bottom: 20px;-->
+<!--            padding-bottom: 15px;-->
+<!--            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);-->
+<!--        }-->
+<!--        .panel-group:last-of-type {-->
+<!--            border-bottom: none;-->
+<!--            margin-bottom: 0;-->
+<!--            padding-bottom: 0;-->
+<!--        }-->
+
+<!--        .panel label {-->
+<!--            display: block;-->
+<!--            margin-top: 15px;-->
+<!--            font-size: 0.9em;-->
+<!--            font-weight: 400;-->
+<!--            color: var(&#45;&#45;text-light);-->
+<!--        }-->
+
+<!--        .panel input, .panel select, .panel button {-->
+<!--            margin-top: 8px;-->
+<!--            width: 100%;-->
+<!--            padding: 8px;-->
+<!--            font-family: 'Inter', sans-serif;-->
+<!--            font-size: 0.9em;-->
+<!--            border: 1px solid rgba(255, 255, 255, 0.1);-->
+<!--            border-radius: 8px;-->
+<!--            background: rgba(255, 255, 255, 0.05);-->
+<!--            color: var(&#45;&#45;text-highlight);-->
+<!--            transition: all var(&#45;&#45;transition-speed);-->
+<!--        }-->
+
+<!--        .panel select option {-->
+<!--            background-color: var(&#45;&#45;bg-dark);-->
+<!--            color: var(&#45;&#45;text-light);-->
+<!--        }-->
+
+<!--        .panel select {-->
+<!--            -webkit-appearance: none;-->
+<!--            -moz-appearance: none;-->
+<!--            appearance: none;-->
+<!--            background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23E0E0E0"%3e%3cpath d="M7 10l5 5 5-5z"/%3e%3c/svg%3e');-->
+<!--            background-repeat: no-repeat;-->
+<!--            background-position: right 10px top 50%;-->
+<!--            background-size: 12px;-->
+<!--        }-->
+
+
+<!--        .panel input[type="range"] {-->
+<!--            -webkit-appearance: none;-->
+<!--            background: transparent;-->
+<!--            cursor: grab;-->
+<!--            height: 8px;-->
+<!--            margin-top: 15px;-->
+<!--        }-->
+<!--        .panel input[type="range"]::-webkit-slider-runnable-track {-->
+<!--            width: 100%;-->
+<!--            height: 8px;-->
+<!--            border-radius: 4px;-->
+<!--            background: linear-gradient(to right, var(&#45;&#45;accent-fire) 0%, var(&#45;&#45;accent-fire) 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 100%);-->
+<!--            transition: background 0.1s;-->
+<!--        }-->
+<!--        .panel input[type="range"]::-webkit-slider-thumb {-->
+<!--            -webkit-appearance: none;-->
+<!--            height: 18px;-->
+<!--            width: 18px;-->
+<!--            border-radius: 50%;-->
+<!--            background: var(&#45;&#45;accent-fire);-->
+<!--            margin-top: -5px;-->
+<!--            box-shadow: 0 0 10px var(&#45;&#45;accent-fire);-->
+<!--            border: 2px solid var(&#45;&#45;text-highlight);-->
+<!--            cursor: grab;-->
+<!--        }-->
+<!--        .panel input[type="range"]:active::-webkit-slider-thumb {-->
+<!--            cursor: grabbing;-->
+<!--            transform: scale(1.1);-->
+<!--            box-shadow: 0 0 15px var(&#45;&#45;accent-fire);-->
+<!--        }-->
+
+<!--        #launchButton {-->
+<!--            font-weight: 700;-->
+<!--            padding: 10px;-->
+<!--            margin-top: 20px;-->
+<!--            background: linear-gradient(45deg, #ff4500, #ff8c00);-->
+<!--            box-shadow: 0 6px 20px rgba(255, 69, 0, 0.6);-->
+<!--            border-radius: 10px;-->
+<!--            text-transform: uppercase;-->
+<!--            letter-spacing: 1.5px;-->
+<!--            font-family: 'Orbitron', sans-serif;-->
+<!--        }-->
+<!--        #launchButton:hover {-->
+<!--            background: linear-gradient(45deg, #ff8c00, #ff4500);-->
+<!--            transform: translateY(-2px);-->
+<!--            box-shadow: 8px 10px 25px rgba(255, 69, 0, 0.8);-->
+<!--        }-->
+
+<!--        .collapsible-content {-->
+<!--            max-height: 0;-->
+<!--            overflow: hidden;-->
+<!--            transition: max-height 0.4s ease-in-out;-->
+<!--        }-->
+<!--        .collapsible-content.active {-->
+<!--            max-height: 500px;-->
+<!--        }-->
+<!--        #physics-stats div {-->
+<!--            display: flex;-->
+<!--            justify-content: space-between;-->
+<!--            align-items: center;-->
+<!--            padding: 3px 0;-->
+<!--            border-bottom: 1px dotted rgba(255, 255, 255, 0.05);-->
+<!--            font-size: 0.9em;-->
+<!--        }-->
+<!--        #physics-stats div:last-of-type {-->
+<!--            border-bottom: none;-->
+<!--        }-->
+<!--        #physics-stats span {-->
+<!--            font-weight: 600;-->
+<!--            color: var(&#45;&#45;accent-blue);-->
+<!--            text-shadow: 0 0 5px rgba(0, 188, 212, 0.4);-->
+<!--        }-->
+<!--    </style>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<div id="ui-panel" class="panel">-->
+<!--    <h2>ROCKET CONTROL</h2>-->
+<!--    <div class="panel-group">-->
+<!--        <label for="launchCase">LAUNCH PROTOCOL:</label>-->
+<!--        <select id="launchCase">-->
+<!--            <option value="angled3D">ANGLED 3D TRAJECTORY</option>-->
+<!--            <option value="horizontal">HORIZONTAL ORBITAL INSERTION</option>-->
+<!--            <option value="downward">RE-ENTRY SEQUENCE</option>-->
+<!--        </select>-->
+<!--    </div>-->
+
+<!--    <div class="panel-group">-->
+<!--        <h3 class="collapsible-header active">LAUNCH CONDITIONS</h3>-->
+<!--        <div class="collapsible-content active">-->
+<!--            <label for="velocitySlider">INITIAL VELOCITY: <span id="velocityValue">30</span> m/s</label>-->
+<!--            <input type="range" id="velocitySlider" min="0" max="150" value="30">-->
+<!--            <label for="thetaSlider">PITCH ANGLE (THETA): <span id="thetaValue">45</span>°</label>-->
+<!--            <input type="range" id="thetaSlider" min="0" max="90" value="45">-->
+<!--            <label for="phiSlider">YAW ANGLE (PHI): <span id="phiValue">0</span>°</label>-->
+<!--            <input type="range" id="phiSlider" min="0" max="360" value="0">-->
+<!--            <label for="heightSlider">LAUNCH ALTITUDE: <span id="heightValue">0</span> m</label>-->
+<!--            <input type="range" id="heightSlider" min="0" max="50" value="0">-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="panel-group">-->
+<!--        <h3 class="collapsible-header">THRUST FORCE</h3>-->
+<!--        <div class="collapsible-content">-->
+<!--            <label for="dryMassSlider">DRY MASS: <span id="dryMassValue">100</span> kg</label>-->
+<!--            <input type="range" id="dryMassSlider" min="1" max="500" value="100">-->
+<!--            <label for="fuelMassSlider">FUEL MASS: <span id="fuelMassValue">100</span> kg</label>-->
+<!--            <input type="range" id="fuelMassSlider" min="1" max="500" value="100">-->
+<!--            <label for="exhaustVelocitySlider">EXHAUST VELOCITY: <span id="exhaustVelocityValue">500</span> m/s</label>-->
+<!--            <input type="range" id="exhaustVelocitySlider" min="100" max="1000" value="500">-->
+<!--            <label for="burnTimeSlider">BURN TIME: <span id="burnTimeValue">2</span> s</label>-->
+<!--            <input type="range" id="burnTimeSlider" min="1" max="10" value="2" step="0.1">-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="panel-group">-->
+<!--        <h3 class="collapsible-header">DRAG FORCE</h3>-->
+<!--        <div class="collapsible-content">-->
+<!--            <label for="dragCoefficientSlider">DRAG COEFFICIENT: <span id="dragCoefficientValue">0.57</span></label>-->
+<!--            <input type="range" id="dragCoefficientSlider" min="0" max="2" value="0.57" step="0.01">-->
+<!--            <label for="rocketAreaSlider">ROCKET AREA: <span id="rocketAreaValue">0.5</span> m²</label>-->
+<!--            <input type="range" id="rocketAreaSlider" min="0.1" max="2" value="0.5" step="0.01">-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <div class="panel-group">-->
+<!--        <h3 class="collapsible-header">WIND FORCE</h3>-->
+<!--        <div class="collapsible-content">-->
+<!--            <label for="windVelocityXSlider">WIND VELOCITY X: <span id="windVelocityXValue">5</span> m/s</label>-->
+<!--            <input type="range" id="windVelocityXSlider" min="-20" max="20" value="5">-->
+<!--            <label for="windVelocityYSlider">WIND VELOCITY Y: <span id="windVelocityYValue">0</span> m/s</label>-->
+<!--            <input type="range" id="windVelocityYSlider" min="-20" max="20" value="0">-->
+<!--            <label for="windVelocityZSlider">WIND VELOCITY Z: <span id="windVelocityZValue">0</span> m/s</label>-->
+<!--            <input type="range" id="windVelocityZSlider" min="-20" max="20" value="0">-->
+<!--        </div>-->
+<!--    </div>-->
+
+<!--    <button id="launchButton">INITIATE LAUNCH SEQUENCE</button>-->
+<!--</div>-->
+
+<!--<div id="physics-stats" class="panel hidden">-->
+<!--    <h3>🔬 TELEMET DATA</h3>-->
+<!--    <div>ALTITUDE: <span id="heightVal">0</span> m</div>-->
+<!--    <div>VECTOR VELOCITY: <span id="velocityVal">0</span> m/s</div>-->
+<!--    <div>ACCELERATION X: <span id="accelX">0</span> m/s²</div>-->
+<!--    <div>ACCELERATION Y: <span id="accelY">0</span> m/s²</div>-->
+<!--    <div>ACCELERATION Z: <span id="accelZ">0</span> m/s²</div>-->
+<!--    <div>TOTAL ACCEL: <span id="accelerationVal">0</span> m/s²</div>-->
+<!--    <div>THRUST OUTPUT: <span id="thrustVal">0</span> N</div>-->
+<!--    <div>FUEL MASS: <span id="fuelVal">0</span> kg</div>-->
+<!--</div>-->
+
+<!--<script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>-->
+<!--<script type="module" src="https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js"></script>-->
+<!--<script type="module" src="./src/main.js"></script>-->
+
+
+<!--<script>-->
+<!--    const uiPanel = document.getElementById('ui-panel');-->
+<!--    const physicsPanel = document.getElementById('physics-stats');-->
+<!--    const launchButton = document.getElementById('launchButton');-->
+
+<!--    function updateSliderFill(slider) {-->
+<!--        const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;-->
+<!--        slider.style.background = `linear-gradient(to right, var(&#45;&#45;accent-fire) ${value}%, rgba(255, 255, 255, 0.1) ${value}%)`;-->
+<!--    }-->
+
+<!--    document.querySelectorAll('input[type="range"]').forEach(slider => {-->
+<!--        slider.addEventListener('input', (event) => {-->
+<!--            updateSliderFill(event.target);-->
+<!--            document.getElementById(event.target.id.replace('Slider', 'Value')).textContent = event.target.value;-->
+<!--        });-->
+<!--        updateSliderFill(slider);-->
+<!--    });-->
+
+<!--    // منطق الطي-->
+<!--    document.querySelectorAll('.collapsible-header').forEach(header => {-->
+<!--        header.addEventListener('click', () => {-->
+<!--            header.classList.toggle('active');-->
+<!--            const content = header.nextElementSibling;-->
+<!--            if (content.classList.contains('active')) {-->
+<!--                content.classList.remove('active');-->
+<!--            } else {-->
+<!--                content.classList.add('active');-->
+<!--            }-->
+<!--        });-->
+<!--    });-->
+
+<!--    launchButton.addEventListener('click', () => {-->
+<!--        uiPanel.classList.add('hidden');-->
+<!--        physicsPanel.classList.remove('hidden');-->
+<!--    });-->
+
+<!--    window.simulationEnded = () => {-->
+<!--        uiPanel.classList.remove('hidden');-->
+<!--        physicsPanel.classList.add('hidden');-->
+<!--    };-->
+<!--</script>-->
+<!--</body>-->
+<!--</html>-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocket Simulation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050510;
+            --panel-bg: rgba(10, 15, 25, 0.9);
+            --accent-fire: #FF4500;
+            --accent-glow: rgba(255, 69, 0, 0.4);
+            --accent-blue: #00BCD4;
+            --text-light: #E0E0E0;
+            --text-highlight: #FFFFFF;
+            --box-shadow-color: rgba(0, 0, 0, 0.8);
+            --panel-blur: 15px;
+            --transition-speed: 0.4s ease-in-out;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-light);
+            background-image: radial-gradient(circle at top left, #1a1a3a, var(--bg-dark) 80%);
+        }
+        canvas {
+            display: block;
+        }
+
+        .panel {
+            position: fixed;
+            width: 250px;
+            max-height: 95vh;
+            overflow-y: auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(var(--panel-blur));
+            -webkit-backdrop-filter: blur(var(--panel-blur));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            box-shadow: 0 8px 30px var(--box-shadow-color),
+            0 0 15px var(--accent-glow);
+            padding: 20px;
+            z-index: 100;
+            transition: transform var(--transition-speed), opacity var(--transition-speed);
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .panel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .panel.hidden {
+            transform: translateX(120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #ui-panel {
+            top: 20px;
+            right: 20px;
+        }
+        #physics-stats {
+            top: 20px;
+            left: 20px;
+            transform: translateX(-120%);
+            opacity: 0;
+        }
+        #physics-stats.visible {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .panel h2, .panel h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 15px;
+            letter-spacing: 1.2px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+        }
+        .panel h2 {
+            color: var(--accent-fire);
+            text-shadow: 0 0 5px var(--accent-fire);
+            font-size: 1.2em;
+        }
+        .panel h3 {
+            color: var(--accent-blue);
+            text-shadow: 0 0 5px rgba(0, 188, 212, 0.5);
+            font-size: 1.2em;
+            cursor: pointer;
+        }
+        .panel h3::after {
+            content: '+';
+            font-size: 1.5em;
+            margin-left: auto;
+            transition: transform 0.2s ease-in-out;
+        }
+        .panel h3.active::after {
+            content: '-';
+            transform: rotate(180deg);
+        }
+
+        .panel-group {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+        }
+        .panel-group:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .panel label {
+            display: block;
+            margin-top: 15px;
+            font-size: 0.9em;
+            font-weight: 400;
+            color: var(--text-light);
+        }
+
+        .panel input, .panel select, .panel button {
+            margin-top: 8px;
+            width: 100%;
+            padding: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9em;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-highlight);
+            transition: all var(--transition-speed);
+        }
+
+        .panel select option {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        .panel select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23E0E0E0"%3e%3cpath d="M7 10l5 5 5-5z"/%3e%3c/svg%3e');
+            background-repeat: no-repeat;
+            background-position: right 10px top 50%;
+            background-size: 12px;
+        }
+
+
+        .panel input[type="range"] {
+            -webkit-appearance: none;
+            background: transparent;
+            cursor: grab;
+            height: 8px;
+            margin-top: 15px;
+        }
+        .panel input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, var(--accent-fire) 0%, var(--accent-fire) 50%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.1) 100%);
+            transition: background 0.1s;
+        }
+        .panel input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: var(--accent-fire);
+            margin-top: -5px;
+            box-shadow: 0 0 10px var(--accent-fire);
+            border: 2px solid var(--text-highlight);
+            cursor: grab;
+        }
+        .panel input[type="range"]:active::-webkit-slider-thumb {
+            cursor: grabbing;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--accent-fire);
+        }
+
+        #launchButton {
+            font-weight: 700;
+            padding: 10px;
+            margin-top: 20px;
+            background: linear-gradient(45deg, #ff4500, #ff8c00);
+            box-shadow: 0 6px 20px rgba(255, 69, 0, 0.6);
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        #launchButton:hover {
+            background: linear-gradient(45deg, #ff8c00, #ff4500);
+            transform: translateY(-2px);
+            box-shadow: 8px 10px 25px rgba(255, 69, 0, 0.8);
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+        .collapsible-content.active {
+            max-height: 500px;
+        }
+        #physics-stats div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            border-bottom: 1px dotted rgba(255, 255, 255, 0.05);
+            font-size: 0.9em;
+        }
+        #physics-stats div:last-of-type {
+            border-bottom: none;
+        }
+        #physics-stats span {
+            font-weight: 600;
+            color: var(--accent-blue);
+            text-shadow: 0 0 5px rgba(0, 188, 212, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+<div id="ui-panel" class="panel">
+    <h2>ROCKET CONTROL</h2>
+    <div class="panel-group">
+        <label for="launchCase">LAUNCH PROTOCOL:</label>
+        <select id="launchCase">
+            <option value="angled3D">ANGLED 3D TRAJECTORY</option>
+            <option value="horizontal">HORIZONTAL ORBITAL INSERTION</option>
+            <option value="downward">RE-ENTRY SEQUENCE</option>
+        </select>
+    </div>
+
+    <div class="panel-group">
+        <h3 class="collapsible-header active">LAUNCH CONDITIONS</h3>
+        <div class="collapsible-content active">
+            <label for="velocitySlider">INITIAL VELOCITY: <span id="velocityValue">30</span> m/s</label>
+            <input type="range" id="velocitySlider" min="0" max="150" value="30">
+            <label for="thetaSlider">PITCH ANGLE (THETA): <span id="thetaValue">45</span>°</label>
+            <input type="range" id="thetaSlider" min="0" max="90" value="45">
+            <label for="phiSlider">YAW ANGLE (PHI): <span id="phiValue">0</span>°</label>
+            <input type="range" id="phiSlider" min="0" max="360" value="0">
+            <label for="heightSlider">LAUNCH ALTITUDE: <span id="heightValue">0</span> m</label>
+            <input type="range" id="heightSlider" min="0" max="50" value="0">
+        </div>
+    </div>
+
+    <div class="panel-group">
+        <h3 class="collapsible-header">THRUST FORCE</h3>
+        <div class="collapsible-content">
+            <label for="dryMassSlider">DRY MASS: <span id="dryMassValue">100</span> kg</label>
+            <input type="range" id="dryMassSlider" min="1" max="500" value="100">
+            <label for="fuelMassSlider">FUEL MASS: <span id="fuelMassValue">100</span> kg</label>
+            <input type="range" id="fuelMassSlider" min="1" max="500" value="100">
+            <label for="exhaustVelocitySlider">EXHAUST VELOCITY: <span id="exhaustVelocityValue">500</span> m/s</label>
+            <input type="range" id="exhaustVelocitySlider" min="100" max="1000" value="500">
+            <label for="burnTimeSlider">BURN TIME: <span id="burnTimeValue">2</span> s</label>
+            <input type="range" id="burnTimeSlider" min="1" max="10" value="2" step="0.1">
+        </div>
+    </div>
+
+    <div class="panel-group">
+        <h3 class="collapsible-header">DRAG FORCE</h3>
+        <div class="collapsible-content">
+            <label for="dragCoefficientSlider">DRAG COEFFICIENT: <span id="dragCoefficientValue">0.57</span></label>
+            <input type="range" id="dragCoefficientSlider" min="0" max="2" value="0.57" step="0.01">
+            <label for="rocketAreaSlider">ROCKET AREA: <span id="rocketAreaValue">0.5</span> m²</label>
+            <input type="range" id="rocketAreaSlider" min="0.1" max="2" value="0.5" step="0.01">
+        </div>
+    </div>
+
+    <div class="panel-group">
+        <h3 class="collapsible-header">WIND FORCE</h3>
+        <div class="collapsible-content">
+            <label for="windVelocityXSlider">WIND VELOCITY X: <span id="windVelocityXValue">5</span> m/s</label>
+            <input type="range" id="windVelocityXSlider" min="-20" max="20" value="5">
+            <label for="windVelocityYSlider">WIND VELOCITY Y: <span id="windVelocityYValue">0</span> m/s</label>
+            <input type="range" id="windVelocityYSlider" min="-20" max="20" value="0">
+            <label for="windVelocityZSlider">WIND VELOCITY Z: <span id="windVelocityZValue">0</span> m/s</label>
+            <input type="range" id="windVelocityZSlider" min="-20" max="20" value="0">
+        </div>
+    </div>
+
+    <button id="launchButton">INITIATE LAUNCH SEQUENCE</button>
+</div>
+
+<div id="physics-stats" class="panel visible">
+    <h3>🔬 TELEMET DATA</h3>
+    <div>ALTITUDE: <span id="heightVal">0</span> m</div>
+    <div>VECTOR VELOCITY: <span id="velocityVal">0</span> m/s</div>
+    <div>ACCELERATION X: <span id="accelX">0</span> m/s²</div>
+    <div>ACCELERATION Y: <span id="accelY">0</span> m/s²</div>
+    <div>ACCELERATION Z: <span id="accelZ">0</span> m/s²</div>
+    <div>TOTAL ACCEL: <span id="accelerationVal">0</span> m/s²</div>
+    <div>THRUST OUTPUT: <span id="thrustVal">0</span> N</div>
+    <div>FUEL MASS: <span id="fuelVal">0</span> kg</div>
+</div>
+
+<script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+<script type="module" src="https://unpkg.com/three@0.158.0/examples/jsm/loaders/GLTFLoader.js"></script>
+<script type="module" src="./src/main.js"></script>
+
+
+<script>
+    const uiPanel = document.getElementById('ui-panel');
+    const physicsPanel = document.getElementById('physics-stats');
+    const launchButton = document.getElementById('launchButton');
+
+    function updateSliderFill(slider) {
+        const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+        slider.style.background = `linear-gradient(to right, var(--accent-fire) ${value}%, rgba(255, 255, 255, 0.1) ${value}%)`;
+    }
+
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+        slider.addEventListener('input', (event) => {
+            updateSliderFill(event.target);
+            document.getElementById(event.target.id.replace('Slider', 'Value')).textContent = event.target.value;
+        });
+        updateSliderFill(slider);
+    });
+
+    // منطق الطي
+    document.querySelectorAll('.collapsible-header').forEach(header => {
+        header.addEventListener('click', () => {
+            header.classList.toggle('active');
+            const content = header.nextElementSibling;
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+            } else {
+                content.classList.add('active');
+            }
+        });
+    });
+
+    launchButton.addEventListener('click', () => {
+        uiPanel.classList.add('hidden');
+        physicsPanel.classList.remove('hidden');
+    });
+
+    window.simulationEnded = () => {
+        uiPanel.classList.remove('hidden');
+        physicsPanel.classList.add('hidden');
+    };
+</script>
+</body>
+</html>
